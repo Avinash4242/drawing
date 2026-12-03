@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>JS Drawing</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background-color: #f4f4f4;
+    }
+
+    .controls {
+      margin: 15px 0;
+    }
+
+    button {
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+
+    canvas {
+      background-color: white;
+      border: 2px solid #333;
+      cursor: crosshair;
+      touch-action: none;
+    }
+  </style>
+</head>
+<body>
+  <h2>Simple Drawing App</h2>
+
+  <div class="controls">
+    <label>Color: <input type="color" id="color" value="#000000"></label>
+    <label>Size: <input type="range" id="size" min="1" max="20" value="4"></label>
+    <button id="pen">Pen</button>
+    <button id="eraser">Eraser</button>
+    <button id="clear">Clear</button>
+  </div>
+
+  <canvas id="canvas" width="600" height="400"></canvas>
+
+  <script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    const colorInput = document.getElementById("color");
+    const sizeInput = document.getElementById("size");
+    const penBtn = document.getElementById("pen");
+    const eraserBtn = document.getElementById("eraser");
+    const clearBtn = document.getElementById("clear");
+
+    let drawing = false;
+    let erasing = false;
+
+    function startDraw(e) {
+      drawing = true;
+      ctx.beginPath();
+      ctx.moveTo(e.offsetX, e.offsetY);
+      draw(e);
+    }
+
+    function draw(e) {
+      if (!drawing) return;
+
+      ctx.lineWidth = sizeInput.value;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = erasing ? "white" : colorInput.value;
+
+      ctx.lineTo(e.offsetX, e.offsetY);
+      ctx.stroke();
+    }
+
+    function stopDraw() {
+      drawing = false;
+      ctx.beginPath();
+    }
+
+    canvas.addEventListener("pointerdown", startDraw);
+    canvas.addEventListener("pointermove", draw);
+    window.addEventListener("pointerup", stopDraw);
+
+    penBtn.addEventListener("click", function () {
+      erasing = false;
+    });
+
+    eraserBtn.addEventListener("click", function () {
+      erasing = true;
+    });
+
+    colorInput.addEventListener("input", function () {
+      erasing = false;
+    });
+
+    clearBtn.addEventListener("click", function () {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    });
+  </script>
+</body>
+</html>
